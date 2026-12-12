@@ -406,7 +406,7 @@ const BARS={
  resumen:()=>'',
  clientes:()=>`<div class="bar"><h2>Clientes</h2><input id="q" type="search" placeholder="Buscar por nombre, RUT, teléfono o comuna" value="${esc(Fl.q)}" aria-label="Buscar clientes"><select id="tipo" aria-label="Tipo de cliente"><option value="">Todos</option><option>Persona</option><option>Empresa</option></select><button class="btn p" data-a="new" data-c="clientes">+ Nuevo cliente</button></div>`,
  polizas:()=>`<div class="bar"><h2>Pólizas</h2><input id="pq" type="search" placeholder="Buscar por cliente, N° o bien asegurado" value="${esc(Fl.pq)}" aria-label="Buscar pólizas"><select id="ramo" aria-label="Ramo"><option value="">Todos los ramos</option>${RAMOS.map(r=>`<option>${r}</option>`).join('')}</select><select id="cia" aria-label="Compañía"><option value="">Todas las compañías</option>${CIAS.map(r=>`<option>${r}</option>`).join('')}</select><select id="est" aria-label="Estado"><option value="activas">Activas</option><option value="Por vencer">Por vencer</option><option value="Vencida">Vencidas</option><option value="">Todas</option></select><button class="btn p" data-a="new" data-c="polizas">+ Nueva póliza</button></div>`,
- ultimas:()=>`<div class="bar"><h2>Últimas pólizas</h2><p class="mute" style="margin:0;flex:1 1 auto">Las 20 creadas más recientemente.</p><button class="btn p" data-a="new" data-c="polizas">+ Crear póliza</button></div>`,
+ ultimas:()=>`<div class="bar"><h2>Últimas pólizas</h2><p class="mute" style="margin:0;flex:1 1 auto">Las 50 creadas o importadas más recientemente.</p><button class="btn p" data-a="new" data-c="polizas">+ Crear póliza</button></div>`,
  siniestros:()=>`<div class="bar"><h2>Siniestros</h2><select id="sest" aria-label="Estado"><option value="abiertos">Abiertos</option><option value="">Todos</option>${SEST.map(r=>`<option>${r}</option>`).join('')}</select><button class="btn p" data-a="new" data-c="siniestros">+ Nuevo siniestro</button></div>`
 };
 function show(v){
@@ -596,7 +596,7 @@ const LIST={
   return`<p class="mute" style="margin-top:0">${l.length} pólizas</p>`+polTable(l);
  },
  ultimas(){
-  const l=arr('polizas').sort((a,b)=>(b.creado||b.mod||0)-(a.creado||a.mod||0)).slice(0,20);
+  const l=arr('polizas').sort((a,b)=>(b.creado||b.mod||0)-(a.creado||a.mod||0)).slice(0,50);
   if(!l.length)return'<div class="card empty"><h2>Aún no hay pólizas</h2><p>Las pólizas que crees aparecerán aquí, de la más reciente a la más antigua.</p><button class="btn p" data-a="new" data-c="polizas">+ Crear póliza</button></div>';
   return polTable(l);
  },
