@@ -347,7 +347,7 @@ body.sc .sesion .sav{width:36px;height:36px;font-size:14px}body.sc .sn{font-size
 {
 const COLS=['clientes','polizas','siniestros','tareas','usuarios'];
 const CIAS=['HDI','Zurich','BCI Seguros','Mapfre','FID','Renta Nacional','Consorcio','Sura','Chubb','Southbridge','Otra'];
-const RAMOS=['Automotriz','Hogar','Vida','Salud','Accidentes personales','Viaje','Responsabilidad civil','Pyme / Comercio','SOAP','Otro'];
+const RAMOS=['Vehículos motorizados','Vehículos pesados','RC internacional vehículos','Incendio','Equipo móvil','Automotriz','Hogar','Vida','Salud','Accidentes personales','Viaje','Responsabilidad civil','Pyme / Comercio','SOAP','Otro'];
 const SEST=['Denunciado','En liquidación','Aprobado','Rechazado','Pagado','Cerrado'];
 const CLOSED=['Rechazado','Pagado','Cerrado'];
 const LK='jsm-corredora-v1';
@@ -366,7 +366,7 @@ const addY=(s,n)=>{const d=pd(s);d.setFullYear(d.getFullYear()+n);return ymd(d)}
 const days=s=>Math.round((pd(s)-td())/864e5);
 const fd=s=>s?pd(s).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}):'—';
 const num=v=>Number(String(v??'').replace(',','.'))||0;
-const money=(v,m)=>m==='CLP'?'$'+Math.round(v).toLocaleString('es-CL'):'UF '+v.toLocaleString('es-CL',{maximumFractionDigits:2});
+const money=(v,m)=>m==='CLP'?'$'+Math.round(v).toLocaleString('es-CL'):m==='USD'?'US$ '+v.toLocaleString('es-CL',{maximumFractionDigits:2}):'UF '+v.toLocaleString('es-CL',{maximumFractionDigits:2});
 const arr=c=>Object.values(S[c]);
 const cli=id=>S.clientes[id];
 const cname=id=>cli(id)?.nombre||'Cliente eliminado';
@@ -631,7 +631,7 @@ function renderDet(){
 /* ---------- formularios ---------- */
 const F={
  clientes:[['tipo','Tipo','select',['Persona','Empresa']],['nombre','Nombre o razón social','text',0,1],['rut','RUT','text'],['telefono','Teléfono','tel'],['email','Correo','email'],['comuna','Comuna','text'],['direccion','Dirección','text',0,0,1],['nacimiento','Fecha de nacimiento o constitución','date'],['notas','Notas','textarea',0,0,1]],
- polizas:[['clienteId','Cliente','client',0,1,1],['compania','Compañía','select',CIAS,1],['ramo','Ramo','select',RAMOS,1],['numero','N° de póliza','text'],['bien','Bien asegurado (patente, dirección…)','text'],['inicio','Inicio de vigencia','date',0,1],['termino','Término de vigencia','date',0,1],['prima','Prima','number',0,1],['moneda','Moneda','select',['UF','CLP']],['frecuencia','Frecuencia de pago','select',['Mensual','Anual','Única']],['comision','Comisión %','number'],['cancelada','Póliza cancelada','check',0,0,1],['notas','Notas','textarea',0,0,1]],
+ polizas:[['clienteId','Cliente','client',0,1,1],['compania','Compañía','select',CIAS,1],['ramo','Ramo','select',RAMOS,1],['numero','N° de póliza','text'],['bien','Bien asegurado (patente, dirección…)','text'],['inicio','Inicio de vigencia','date',0,1],['termino','Término de vigencia','date',0,1],['prima','Prima','number',0,1],['moneda','Moneda','select',['UF','CLP','USD']],['frecuencia','Frecuencia de pago','select',['Mensual','Anual','Única']],['comision','Comisión %','number'],['cancelada','Póliza cancelada','check',0,0,1],['notas','Notas','textarea',0,0,1]],
  siniestros:[['clienteId','Cliente','client',0,1,1],['polizaId','Póliza afectada','poliza',0,0,1],['fecha','Fecha del siniestro','date',0,1],['numero','N° de siniestro','text'],['estado','Estado','select',SEST],['liquidador','Liquidador','text'],['monto','Monto reclamado ($)','number'],['descripcion','Descripción','textarea',0,1,1]],
  usuarios:[['nombre','Nombre completo','text',0,1,1],['email','Correo','email',0,1],['telefono','Teléfono','tel'],['cargo','Tipo de usuario','select',['Corredora','Asistente','Ejecutivo/a comercial','Cliente','Otro']]],
  tareas:[['texto','Tarea','text',0,1,1],['fecha','Fecha','date',0,1],['clienteId','Cliente (opcional)','client'],['hecha','Hecha','check',0,0,1]]
