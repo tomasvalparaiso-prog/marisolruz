@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juntos somos más · Corredora de seguros</title>
 <meta name="claude:search" content="Aplicación de gestión para una corredora de seguros: cartera de clientes, pólizas, renovaciones, siniestros y tareas de seguimiento. Se registran clientes con RUT y contacto, se les asocian pólizas por compañía y ramo, se ve qué vence en los próximos 30 días y se avisa por WhatsApp. Abre con una bienvenida ilustrada con sonido, un ingreso y registro de usuarios y una pantalla de bloqueo al estilo iPhone que se desliza para entrar; la página de inicio muestra botones grandes por sección, perfil y compartir, y una barra inferior flotante. Colores pastel claros, al estilo de un CRM o una cartera de seguros.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#cbbcff"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -897,6 +898,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.tile
  const chk=()=>{if(!me||!ME()||!$('#lock').hidden||!$('#splash').hidden||!$('#auth').hidden)return;if(Date.now()-last>600000){lockApp('enter',{});last=Date.now()}};
  setInterval(chk,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})}
 if(!(window.claude&&window.claude.use))$('#aTest').hidden=false;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 status();show(location.hash.slice(1));init();startSplash();
 }
 </script>
