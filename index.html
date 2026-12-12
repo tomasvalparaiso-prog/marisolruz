@@ -385,29 +385,20 @@ const sOpen=s=>!CLOSED.includes(s.estado);
 
 /* ---------- almacenamiento ---------- */
 function status(){const m={wait:'Conectando…',db:'Guardado en la nube',local:'Guardado solo en este dispositivo',err:'Sin conexión: revisa tu red'};$('#st').textContent=m[mode]}
-function local(){mode='local';try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d)for(const c of COLS)S[c]=d[c]||{}}catch(e){}loaded=true;status();renderAll()}
-function saveLocal(){if(mode!=='local')return;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
-function put(c,o){o.id=o.id||uid();o.mod=Date.now();S[c][o.id]=o;if(db){db.doc(c+'/'+o.id).set(o).catch(()=>{mode='err';status()})}else saveLocal();renderAll();return o.id}
-function del(c,id){delete S[c][id];if(db){db.doc(c+'/'+id).delete().catch(()=>{})}else saveLocal()}
-async function init(){
- if(!window.claude||!window.claude.use){local();return}
- let done=false;const t=setTimeout(()=>{if(!done){done=true;local()}},10000);
- try{
-  const d=await window.claude.use('db');
-  if(done)return;
-  if(!d){done=true;clearTimeout(t);local();return}
-  db=d;const got={};
-  for(const c of COLS){
-   db.collection(c).onSnapshot(s=>{
-    if(!done){done=true;clearTimeout(t)}
-    const o={};for(const x of s.docs)o[x.id]={...x.data(),id:x.id};S[c]=o;
-    if(!(s.metadata&&s.metadata.fromCache))got[c]=1;
-    if(COLS.every(k=>got[k]))loaded=true;
-    mode='db';status();renderAll();
-   },()=>{mode='err';status()});
-  }
- }catch(e){if(!done){done=true;clearTimeout(t);local()}}
-}
+const SB_URL='https://tokvpjpcfwubmewdvxok.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRva3ZwanBjZnd1Ym1ld2R2eG9rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDIxMzEsImV4cCI6MjExMjY3ODEzMX0.BC7mzuX1tTOxTtGEX-B6aqJ2RnzAJXYWmGuxfUvNld8';
+async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(args||{})});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('Error de conexión ('+r.status+')'));return j}
+let TOKEN=null;try{TOKEN=localStorage.getItem('jsm-tok')}catch(e){}
+const setTok=t=>{TOKEN=t;try{t?localStorage.setItem('jsm-tok',t):localStorage.removeItem('jsm-tok')}catch(e){}};
+let META={uid:null,aprobado:false,admin:false,admin_ids:[],miembros:[]},pend=0;
+async function sbLoad(){
+ if(!TOKEN){for(const c of COLS)S[c]={};loaded=true;mode='db';status();renderAll();return}
+ try{const r=await rpc('datos',{p_token:TOKEN});META=r.me||META;
+  if(pend===0){const o={};for(const c of COLS)o[c]={};for(const d of r.docs||[])if(o[d.col])o[d.col][d.id]={...d.data,id:d.id};for(const c of COLS)S[c]=o[c]}
+  loaded=true;mode='db';status();renderAll()}
+ catch(e){if(/Sesi/.test(e.message)){setTok(null);for(const c of COLS)S[c]={};loaded=true;renderAll();if(me)logout()}else{mode='err';status();if(!loaded){loaded=true;renderAll()}}}}
+function put(c,o){o.id=o.id||uid();o.mod=Date.now();S[c][o.id]=o;pend++;rpc('guardar',{p_token:TOKEN,p_col:c,p_id:o.id,p_data:o}).then(()=>{mode='db';status()}).catch(e=>{toast(e.message);mode='err';status()}).finally(()=>{pend--});renderAll();return o.id}
+function del(c,id){delete S[c][id];pend++;rpc('borrar',{p_token:TOKEN,p_col:c,p_id:id}).catch(e=>toast(e.message)).finally(()=>{pend--})}
+async function init(){mode='wait';status();await sbLoad();setInterval(()=>{if(TOKEN&&document.visibilityState==='visible'&&pend===0)sbLoad()},8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TOKEN)sbLoad()})}
 
 /* ---------- vistas ---------- */
 const BARS={
@@ -461,8 +452,9 @@ const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICN={hdi:'<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',bloquear:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/>',usuarios:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6 1.6 0 3 .6 4 1.6 1-1 2.4-1.6 4-1.6 3.3 0 6 2.7 6 6"/>',resumen:'<path d="M5 20V11M12 20V5M19 20v-6"/>',clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/>',polizas:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',siniestros:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',compartir:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'};
 const QA=`<button data-a="fb-back">${SV('<path d="M15 18l-6-6 6-6"/>')}Volver</button><button data-a="fb-home">${SV('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>')}Inicio</button><button data-a="fb-new" class="mid">${SV('<path d="M12 5v14M5 12h14"/>')}Crear póliza</button><button data-a="fb-last">${SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>')}Últimas pólizas</button><button data-a="fb-exit">${SV('<path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H8"/>')}Salir</button>`;
 const normN=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-function adminId(){const c=arr('usuarios').filter(u=>normN(u.nombre)==='marisol ruz olmos').sort((a,b)=>(a.creado||0)-(b.creado||0));return c[0]?c[0].id:null}
-const isAdmin=u=>!!u&&u.id===adminId();
+function adminId(){return (META.admin_ids||[])[0]||null}
+function _oldAdminId(){const c=arr('usuarios').filter(u=>normN(u.nombre)==='marisol ruz olmos').sort((a,b)=>(a.creado||0)-(b.creado||0));return c[0]?c[0].id:null}
+const isAdmin=u=>!!u&&(META.admin_ids||[]).includes(u.id);
 const roleOf=u=>isAdmin(u)?'Administradora':(u.cargo&&u.cargo!=='Otro'?u.cargo:'Usuario');
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -538,7 +530,7 @@ const LIST={
   const HDI_URL='https://corredores.portal.hdi.cl';
   const TCOL={hdi:'#15803d',resumen:'#2563eb',clientes:'#16a34a',polizas:'#7c3aed',siniestros:'#ea580c',compartir:'#0d9488',perfil:'#db2777',bloquear:'#334155',usuarios:'#0891b2'};
   const T=[['resumen','Resumen','Vencimientos y cartera','lav'],['clientes','Clientes',nc+(nc===1?' cliente':' clientes'),'mint'],['polizas','Pólizas',act+(act===1?' activa':' activas'),'sky'],['siniestros','Siniestros',so+(so===1?' abierto':' abiertos'),'peach'],['compartir','Compartir','Enviar el enlace de la app','pink'],['perfil','Perfil',u.nombre||'Tus datos','butter'],['hdi','Portal HDI','Consultar pólizas en HDI','x'],['bloquear','Bloquear pantalla','Muestra la pantalla de bloqueo','slate wide']];
-  if(isAdmin(u)){const nu=arr('usuarios').length;T.push(['usuarios','Usuarios registrados',nu+(nu===1?' usuario':' usuarios')+' · solo administradora','lilac wide'])}
+  if(isAdmin(u)){const nu=arr('usuarios').length;const np=(META.miembros||[]).filter(m=>!m.aprobado).length;T.push(['usuarios',np?'Usuarios ('+np+' por aprobar)':'Usuarios registrados',nu+(nu===1?' usuario':' usuarios')+' · solo administradora','lilac wide'])}
   return`
   <div class="tiles">${T.map(([v,t,sub,c])=>`${v==='hdi'?`<a class="tile" style="--ic:${TCOL[v]};text-decoration:none" href="${HDI_URL}" target="_blank" rel="noopener" title="${esc(sub)}">${SV(ICN[v])}<b>${t}</b></a>`:`<button class="tile" style="--ic:${TCOL[v]}" data-a="${v==='bloquear'?'lock':'go'}" data-v="${v}" title="${esc(sub)}">${SV(ICN[v])}<b>${t}</b></button>`}`).join('')}</div>${newsHTML()}`;
  },
@@ -553,12 +545,12 @@ const LIST={
  usuarios(){
   const u=ME();if(!isAdmin(u))return'<div class="card empty"><h2>Sección restringida</h2><p>Solo la administradora puede ver los usuarios registrados.</p></div>';
   const us=arr('usuarios').sort((a,b)=>(a.creado||0)-(b.creado||0));
-  return`<p class="mute" style="margin-top:0">${us.length} ${us.length===1?'usuario registrado':'usuarios registrados'}</p><div class="list">${us.map(x=>`<div class="card ucard"><div class="pf"><span class="avb">${esc(initials(x.nombre))}</span><div><b>${esc(x.nombre)}${x.id===u.id?' (tú)':''}</b><div class="chips" style="margin-top:4px">${isAdmin(x)?'<span class="tag ok">Administradora</span>':''}<span class="tag">${esc(isAdmin(x)?(x.cargo||'Corredora'):roleOf(x))}</span></div></div></div><div class="dl">${[['Correo',x.email],['Teléfono',x.telefono],['Registrado',x.creado?fd(ymd(new Date(x.creado))):''],['Código de bloqueo',x.pinH?'Activado':'']].filter(y=>y[1]).map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>${phone(x.telefono)?`<div class="contact"><a class="btn s" href="https://wa.me/${phone(x.telefono)}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>`).join('')}</div>`;
+  return`<p class="mute" style="margin-top:0">${us.length} ${us.length===1?'usuario registrado':'usuarios registrados'}</p><div class="list">${us.map(x=>`<div class="card ucard"><div class="pf"><span class="avb">${esc(initials(x.nombre))}</span><div><b>${esc(x.nombre)}${x.id===u.id?' (tú)':''}</b><div class="chips" style="margin-top:4px">${isAdmin(x)?'<span class="tag ok">Administradora</span>':''}${(META.miembros||[]).some(m=>m.id===x.id&&!m.aprobado)?'<span class="tag warn">Pendiente de aprobación</span>':''}<span class="tag">${esc(isAdmin(x)?(x.cargo||'Corredora'):roleOf(x))}</span></div></div></div><div class="dl">${[['Correo',x.email],['Teléfono',x.telefono],['Registrado',x.creado?fd(ymd(new Date(x.creado))):''],['Código de bloqueo',x.pinH?'Activado':'']].filter(y=>y[1]).map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>${phone(x.telefono)?`<div class="contact"><a class="btn s" href="https://wa.me/${phone(x.telefono)}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}${(META.miembros||[]).some(m=>m.id===x.id&&!m.aprobado)?`<div class="contact"><button class="btn s p" data-a="aprobar" data-id="${esc(x.id)}">Aprobar</button><button class="btn s d" data-a="rechazar" data-id="${esc(x.id)}">Rechazar</button></div>`:''}</div>`).join('')}</div>`;
  },
  compartir(){
   const msg='Te comparto la app de Juntos somos más · Marisol Ruz Olmos, Corredora de seguros: '+URL_APP;
   return`<div class="card"><h2>Compartir la app</h2><p style="margin:6px 0 0">Envía este enlace a quien vaya a usar la app.</p><div class="lnk"><input id="lnk" readonly value="${URL_APP}" aria-label="Enlace de la app"><button class="btn p" data-a="copylink">Copiar enlace</button></div><div class="contact"><claude-share></claude-share><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div>
-  ${ONCLAUDE?'':'<p class="mute" style="margin-top:14px">Versión de prueba: los datos se guardan solo en el teléfono de cada persona.</p>'}${ONCLAUDE?'':'<!--'}<div class="card" style="margin-top:14px"><h3>Antes de enviarlo</h3><ol><li>La página es privada. Invita primero a la persona con el botón Compartir de Claude, junto al título de la página, y dale permiso para editar, así podrá ver y guardar datos.</li><li>Después envíale el enlace con los botones de arriba.</li><li>Al abrirla, toca “Registrarse” y crea su cuenta con nombre, correo y contraseña.</li></ol></div>${ONCLAUDE?'':'-->'}`;
+  ${ONCLAUDE?'':'<p class="mute" style="margin-top:14px">Los datos se guardan en la nube y los ven todos los usuarios aprobados. Cada persona nueva debe registrarse y esperar la aprobación de la administradora.</p>'}${ONCLAUDE?'':'<!--'}<div class="card" style="margin-top:14px"><h3>Antes de enviarlo</h3><ol><li>La página es privada. Invita primero a la persona con el botón Compartir de Claude, junto al título de la página, y dale permiso para editar, así podrá ver y guardar datos.</li><li>Después envíale el enlace con los botones de arriba.</li><li>Al abrirla, toca “Registrarse” y crea su cuenta con nombre, correo y contraseña.</li></ol></div>${ONCLAUDE?'':'-->'}`;
  },
  resumen(){
   const ps=arr('polizas');if(!arr('clientes').length)return emptyState();
@@ -725,7 +717,7 @@ function startSplash(){let seen=false;try{seen=sessionStorage.getItem('jsm-w')==
  if(seen){splashOn=false;$('#splash').hidden=true;afterSplash();return}
  chime();const t0=performance.now();
  const step=n=>{const k=Math.min(1,(n-t0)/10000);$('#pg').style.width=k*100+'%';if(k<1)requestAnimationFrame(step);else{splashOn=false;afterSplash();const sp=$('#splash');sp.style.opacity=0;setTimeout(()=>sp.hidden=true,500)}};requestAnimationFrame(step)}
-function afterSplash(){const id=getSes();if(loaded&&id&&S.usuarios[id])me=id;lockApp('enter',{})}
+function afterSplash(){const id=getSes();if(loaded&&TOKEN&&id&&S.usuarios[id])me=id;lockApp('enter',{})}
 
 
 /* usuarios y sesión */
@@ -735,38 +727,38 @@ function getSes(){try{return sessionStorage.getItem(SES)||localStorage.getItem(S
 function setSes(id,rem){try{sessionStorage.setItem(SES,id);if(rem)localStorage.setItem(SES,id);else localStorage.removeItem(SES)}catch(e){}}
 function clearSes(){try{sessionStorage.removeItem(SES);localStorage.removeItem(SES)}catch(e){}}
 async function hash(x){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jsm|'+x));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of'jsm|'+x)h=((h*33)^c.charCodeAt(0))>>>0;return'd'+h}}
-function route(){if(!loaded){waitRoute=true;showAuth();return}const id=getSes();if(id&&S.usuarios[id]){me=id;openApp()}else showAuth()}
+function route(){if(!loaded){waitRoute=true;showAuth();return}const id=getSes();if(TOKEN&&id&&S.usuarios[id]){me=id;enterUser()}else showAuth()}
 function showAuth(){me=null;closeAll();inert(true);$('#lock').hidden=true;$('#auth').hidden=false;authUI()}
 function tab(w){$('#fIn').hidden=w!=='in';$('#fUp').hidden=w!=='up';$('#tIn').setAttribute('aria-selected',String(w==='in'));$('#tUp').setAttribute('aria-selected',String(w==='up'));$('#eIn').textContent=$('#eUp').textContent=''}
-function authUI(){$('#aSt').textContent=loaded?(arr('usuarios').length?'':'Aún no hay cuentas: crea la primera.'):'Conectando…';if(loaded&&!arr('usuarios').length&&!authTabSet)tab('up')}
+function authUI(){if(!$('#fIn').hidden||!$('#fUp').hidden)$('#aSt').textContent=loaded?'':'Conectando…'}
 $('#tIn').onclick=()=>{authTabSet=true;tab('in')};$('#tUp').onclick=()=>{authTabSet=true;tab('up')};
-function enterUser(){openApp()}
+function enterUser(){if(!META.aprobado){showPending();return}openApp()}
+function showPending(){closeAll();inert(true);$('#lock').hidden=true;$('#auth').hidden=false;$('#fIn').hidden=true;$('#fUp').hidden=true;document.querySelector('.seg').hidden=true;
+ $('#aSt').innerHTML='<b>Tu cuenta fue creada.</b><br>Está esperando la aprobación de la administradora. Cuando te apruebe, toca “Revisar” para entrar.<br><br><button class="btn p" id="pRev" type="button">Revisar</button> <button class="btn" id="pOut" type="button">Salir</button>';
+ $('#pRev').onclick=async()=>{await sbLoad();if(META.aprobado){document.querySelector('.seg').hidden=false;openApp()}else toast('Aún no está aprobada')};
+ $('#pOut').onclick=()=>{document.querySelector('.seg').hidden=false;logout()}}
 function openApp(){$('#auth').hidden=true;inert(false);renderHead();const u=ME();if(u&&u.pal2&&u.pal2!==curPal){curPal=applyPal(u.pal2);try{localStorage.setItem('jsm-pal2',curPal)}catch(e){}}if(u)$('#av').textContent=initials(u.nombre);if(location.hash==='#inicio')show('inicio');else location.hash='inicio';scrollTo(0,0)}
-function logout(){clearSes();me=null;$('#fIn').reset();hidePw();showAuth();authTabSet=true;tab('in')}
-$('#fIn').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,er=$('#eIn');
- if(!loaded){er.textContent='Espera un momento, conectando…';return}
- const em=f.email.value.trim().toLowerCase();const u=arr('usuarios').find(x=>(x.email||'').toLowerCase()===em);
- if(!u||await hash(u.salt+'|'+f.pass.value)!==u.passH){er.textContent='Correo o contraseña incorrectos.';return}
- er.textContent='';me=u.id;setSes(u.id,f.rem.checked);f.pass.value='';hidePw();enterUser()});
+function logout(){if(TOKEN)rpc('salir',{p_token:TOKEN}).catch(()=>{});setTok(null);META={uid:null,aprobado:false,admin:false,admin_ids:[],miembros:[]};for(const c of COLS)S[c]={};clearSes();me=null;$('#fIn').reset();hidePw();showAuth();authTabSet=true;tab('in')}
+$('#fIn').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,er=$('#eIn');er.textContent='Ingresando…';
+ try{const r=await rpc('ingresar',{p_email:f.email.value,p_pass:f.pass.value});setTok(r.token);me=r.uid;setSes(r.uid,f.rem.checked);f.pass.value='';hidePw();er.textContent='';await sbLoad();enterUser()}
+ catch(x){er.textContent=x.message}});
 $('#fUp').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,er=$('#eUp');const no=t=>{er.textContent=t};
- if(!loaded)return no('Espera un momento, conectando…');
  const nombre=f.nombre.value.trim(),email=f.email.value.trim().toLowerCase(),p1=f.pass.value,p2=f.pass2.value;
  if(!nombre)return no('Escribe tu nombre.');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return no('Escribe un correo válido.');
- if(arr('usuarios').some(x=>(x.email||'').toLowerCase()===email))return no('Ya existe una cuenta con ese correo. Usa “Ingresar”.');
  if(p1.length<6)return no('La contraseña debe tener al menos 6 caracteres.');
  if(p1!==p2)return no('Las contraseñas no coinciden.');
- const salt=uid();const id=put('usuarios',{nombre,email,telefono:f.telefono.value.trim(),cargo:f.cargo.value,salt,passH:await hash(salt+'|'+p1),creado:Date.now()});
- me=id;setSes(id,true);f.reset();hidePw();no('');enterUser()});
+ no('Creando cuenta…');
+ try{const r=await rpc('registrar',{p_email:email,p_pass:p1,p_perfil:{nombre,email,telefono:f.telefono.value.trim(),cargo:f.cargo.value,creado:Date.now()}});
+  setTok(r.token);me=r.uid;setSes(r.uid,true);f.reset();hidePw();no('');await sbLoad();enterUser()}
+ catch(x){no(x.message)}});
 function addEye(root){for(const i of root.querySelectorAll('input[type=password]')){if(i.parentNode.classList.contains('pw'))continue;const w=document.createElement('span');w.className='pw';i.before(w);w.append(i);const b=document.createElement('button');b.type='button';b.textContent='Mostrar';b.setAttribute('aria-label','Mostrar contraseña');b.onclick=e=>{e.preventDefault();const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'Ocultar':'Mostrar';b.setAttribute('aria-label',(sh?'Ocultar':'Mostrar')+' contraseña');i.focus()};w.append(b)}}
 function hidePw(){for(const w of document.querySelectorAll('.pw')){w.firstChild.type='password';w.lastChild.textContent='Mostrar'}}
 addEye($('#auth'));
 function openPass(){FC='pass';$('#frmb').innerHTML=`<div class="sh"><h2>Cambiar contraseña</h2><button class="x" data-a="closefrm" aria-label="Cerrar">×</button></div><form id="fp" novalidate><div class="f"><label class="w">Contraseña actual<input type="password" name="a" autocomplete="current-password"></label><label>Nueva contraseña<input type="password" name="b" autocomplete="new-password"></label><label>Repite la nueva<input type="password" name="c" autocomplete="new-password"></label></div><p class="err" id="ferr"></p><div class="fa"><span class="sp"></span><button type="button" class="btn" data-a="closefrm">Cancelar</button><button class="btn p">Guardar</button></div></form>`;$('#frm').classList.add('on');
  $('#fp').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=ME(),er=$('#ferr');
-  if(await hash(u.salt+'|'+f.a.value)!==u.passH){er.textContent='La contraseña actual no es correcta.';return}
-  if(f.b.value.length<6){er.textContent='La nueva contraseña debe tener al menos 6 caracteres.';return}
   if(f.b.value!==f.c.value){er.textContent='Las contraseñas nuevas no coinciden.';return}
-  const salt=uid();put('usuarios',{...u,salt,passH:await hash(salt+'|'+f.b.value)});closeFrm();toast('Contraseña actualizada')});
+  try{await rpc('cambiar_clave',{p_token:TOKEN,p_actual:f.a.value,p_nueva:f.b.value});closeFrm();toast('Contraseña actualizada')}catch(x){er.textContent=x.message}});
  addEye($('#fp'));setTimeout(()=>$('#fp input').focus(),30)}
 
 /* pantalla de bloqueo (código por usuario) */
@@ -903,6 +895,7 @@ document.addEventListener('click',e=>{
  else if(a==='renew')renew(id);
  else if(a==='sample')sample();
  else if(a==='npref')openNP();
+ else if(a==='aprobar'||a==='rechazar'){const ok=a==='aprobar';rpc('aprobar',{p_token:TOKEN,p_uid:id,p_ok:ok}).then(()=>{toast(ok?'Usuario aprobado':'Usuario rechazado');return sbLoad()}).catch(x=>toast(x.message))}
  else if(a==='notif')openNotif();
  else if(a==='lock'){closeAll();lockApp('enter',{})}
  else if(a==='radio')openRadio();
@@ -933,7 +926,6 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.tile
 {let last=Date.now();const act=()=>{last=Date.now()};for(const ev of['pointerdown','keydown','scroll','touchstart','wheel'])addEventListener(ev,act,{passive:true,capture:true});
  const chk=()=>{if(!me||!ME()||!$('#lock').hidden||!$('#splash').hidden||!$('#auth').hidden)return;if(Date.now()-last>600000){lockApp('enter',{});last=Date.now()}};
  setInterval(chk,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})}
-if(!(window.claude&&window.claude.use))$('#aTest').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 status();show(location.hash.slice(1));init();startSplash();
 }
