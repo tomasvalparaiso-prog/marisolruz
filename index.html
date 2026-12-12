@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juntos somos más · Corredora de seguros</title>
 <meta name="claude:search" content="Aplicación de gestión para una corredora de seguros: cartera de clientes, pólizas, renovaciones, siniestros y tareas de seguimiento. Se registran clientes con RUT y contacto, se les asocian pólizas por compañía y ramo, se ve qué vence en los próximos 30 días y se avisa por WhatsApp. Abre con una bienvenida ilustrada con sonido, un ingreso y registro de usuarios y una pantalla de bloqueo al estilo iPhone que se desliza para entrar; la página de inicio muestra botones grandes por sección, perfil y compartir, y una barra inferior flotante. Colores pastel claros, al estilo de un CRM o una cartera de seguros.">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#cbbcff"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#edf1f4"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -156,7 +156,7 @@ body.sc .tbw{margin-bottom:8px}body.sc .srow{margin-top:8px}
 .gs input{flex:1;border:0;background:none;font-size:16px;min-height:40px;outline:none;width:100%}
 .gs:focus-within{outline:3px solid var(--tb)}
 .ib{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center;color:var(--ink);flex:none}
-.ib i{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--line);color:var(--ink);font:800 12px/20px Nunito,sans-serif;font-style:normal}
+.ib i:empty,.ib i.z{display:none}.ib i{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--line);color:var(--ink);font:800 12px/20px Nunito,sans-serif;font-style:normal}
 .tsep{width:1px;height:24px;background:var(--line);flex:none}
 @media(max-width:400px){.ib{width:36px!important;height:36px!important}.ib svg{width:18px!important;height:18px!important}.topbar{gap:2px!important;padding:4px!important}}
 .ib.spin svg{animation:spin .7s ease}@keyframes spin{to{transform:rotate(360deg)}}
@@ -187,6 +187,7 @@ header .av{width:48px;height:48px;border-radius:50%;border:0;background:#fff;fon
 <div id="hsp" aria-hidden="true"></div>
 <header id="hdr">
  <div class="tbw" id="tbw" hidden><div class="topbar" role="search">
+  <button class="ib sbtn" id="sbtn" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="ib" id="ibv" data-a="go" data-v="polizas" data-est="Por vencer" aria-label="Pólizas por vencer" title="Por vencer"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v3"/><path d="M12 18.5h.01"/></svg><i></i></button>
   <button class="ib" id="ibs" data-a="go" data-v="siniestros" data-sest="abiertos" aria-label="Siniestros abiertos" title="Siniestros abiertos"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><i></i></button>
   <button class="ib" id="ibt" data-a="go" data-v="resumen" data-to="tareas" aria-label="Tareas pendientes" title="Tareas pendientes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><i></i></button>
@@ -197,7 +198,7 @@ header .av{width:48px;height:48px;border-radius:50%;border:0;background:#fff;fon
   <button class="ib" id="ibc" data-a="config" aria-label="Configuración" title="Configuración"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
  </div></div>
  <img class="banner" src="banner3.jpg" alt="Marisol Ruz e Hija · Corredores de seguros · Juntos somos más" width="1600" height="533">
- <div class="srow" id="srow" hidden><button class="sesion" id="sesion" data-a="go" data-v="perfil" aria-label="Ver perfil de la sesión actual"></button><button class="sbtn" id="sbtn" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
+ <div class="srow" id="srow" hidden><button class="sesion" id="sesion" data-a="go" data-v="perfil" aria-label="Ver perfil de la sesión actual"></button></div>
  <div class="sbox" id="sbox" hidden>
   <label class="gs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="search" placeholder="Buscar cliente, RUT, póliza o patente" aria-label="Buscar en la app" autocomplete="off"></label>
   <div class="gres" id="gres" hidden></div>
@@ -310,6 +311,38 @@ footer p{margin:0;max-width:70ch}
 <div class="ov" id="frm" role="dialog" aria-modal="true" aria-label="Formulario"><div class="sheet" id="frmb"></div></div>
 <div class="ov" id="cf" role="dialog" aria-modal="true" aria-label="Confirmar"><div class="sheet" id="cfb"></div></div>
 
+<style id="skin">
+:root{--card:#f9fbfc;--ink:#1d2733;--mute:#5f6b78}
+body{background:var(--bg)}
+.topbar{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 18px rgba(30,50,70,.08);padding:4px 6px}
+.ib{background:transparent!important;width:44px;height:44px}.ib svg{width:24px;height:24px;stroke-width:2}
+#ibv{color:#ea580c}#ibs{color:#dc2626}#ibt{color:#7c3aed}#ibn{color:#e5a00d}#ibr{color:#db2777}#ibu{color:#2563eb}#ibc{color:#475569}
+#ibr.on{background:#fde7f1!important;border-radius:12px}
+.tsep{background:var(--line)}
+header .banner{border-radius:20px;box-shadow:0 8px 22px rgba(30,50,70,.18)!important}
+.sesion,.sbtn,.trio .st{background:var(--card);border:1px solid var(--line)!important;box-shadow:0 4px 14px rgba(30,50,70,.07)}
+.sesion{border-radius:20px;min-height:66px;padding:8px 14px;gap:12px}
+.sav{position:relative;width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#0f7c84,#16a34a);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.sav i{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:#16a34a;border:3px solid #fff}
+.sn{flex:1;min-width:0;font-size:19px;font-weight:800;line-height:1.15}@media(max-width:420px){.schip{font-size:13px;padding:4px 10px}}
+.sn small{display:block;font-size:13px;font-weight:800;color:#5c7280;letter-spacing:.08em;text-transform:uppercase}
+.schip{flex:none;font-size:14px;font-weight:800;color:#0f5f8a;background:#dff1fb;border:1px solid #b8def3;border-radius:99px;padding:6px 12px}
+body.sc .sesion .sav{width:36px;height:36px;font-size:14px}body.sc .sn{font-size:17px}body.sc .sn small{display:none}
+#sbtn{color:#0f7c84;border:0!important;box-shadow:none!important;width:44px!important;background:transparent!important}#sbtn[aria-expanded=true]{background:#d3ecee!important;border-radius:12px}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px;margin-top:14px}
+.tile{background:var(--card)!important;border:1px solid var(--line);border-radius:18px;min-height:118px;padding:14px 8px;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 8px rgba(30,50,70,.04);gap:6px}
+.tile.wide{grid-column:auto}
+.tile svg{width:34px;height:34px;color:var(--ic);stroke-width:2;margin:0}
+.tile b{font-size:16px;font-weight:800;line-height:1.2;margin:0;color:var(--ink)}
+.tile span{display:none}
+@media(max-width:380px){.tile b{font-size:14px}.tile{min-height:104px}}
+.fb{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px rgba(30,50,70,.14)}
+.fb button{color:#6b7280}.fb button svg{stroke-width:2.2}
+.fb button:nth-child(1) svg{color:#9db0de}.fb button:nth-child(2) svg{color:#0f7c84}.fb button:nth-child(3) svg{color:#ea580c}.fb button:nth-child(4) svg{color:#7c3aed}.fb button:nth-child(5) svg{color:#dc2626}
+.fb .mid{background:transparent!important;color:#6b7280}
+.fb button.on{background:#d3ecee!important;color:#0f7c84}
+.card,.nw,.kpi{background:var(--card)}
+</style>
 <script>
 {
 const COLS=['clientes','polizas','siniestros','tareas','usuarios'];
@@ -395,9 +428,9 @@ function show(v){
 }
 function renderAll(){renderList();if(detId)renderDet();tabsBadge()}
 function renderHead(){const u=me&&ME();$('#tbw').hidden=!u;$('#srow').hidden=!u;if(!u){$('#sbox').hidden=true;$('#sbtn').setAttribute('aria-expanded','false')}if(!u){$('#sesion').innerHTML='';return}const pv=arr('polizas').filter(p=>est(p)==='Por vencer').length,so=arr('siniestros').filter(sOpen).length,tk=arr('tareas').filter(t=>!t.hecha).length;
- const set=(id,n,c,l)=>{const b=$(id);b.querySelector('i').textContent=n;b.classList.toggle(c,n>0);b.setAttribute('aria-label',n+' '+l);b.title=n+' '+l};
+ const set=(id,n,c,l)=>{const b=$(id);b.querySelector('i').textContent=n;b.querySelector('i').classList.toggle('z',!n);b.classList.toggle(c,n>0);b.setAttribute('aria-label',n+' '+l);b.title=n+' '+l};
  set('#ibv',pv,'w',pv===1?'póliza por vencer':'pólizas por vencer');set('#ibs',so,'w',so===1?'siniestro abierto':'siniestros abiertos');set('#ibt',tk,'t',tk===1?'tarea pendiente':'tareas pendientes');const na=alerts().length;set('#ibn',na,'w',na===1?'notificación':'notificaciones');
- $('#sesion').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span><small>Sesión actual${isAdmin(u)?' · Administradora':''}</small>${esc(u.nombre)}</span>`;
+ $('#sesion').innerHTML=`<span class="sav">${esc(initials(u.nombre))}<i></i></span><span class="sn"><small>Usuario</small>${esc(u.nombre)}</span><span class="schip">${esc(roleOf(u))}</span>`;
  if($('#gq').value)gsearch()}
 function gsearch(){const q=$('#gq').value.toLowerCase().trim(),r=$('#gres');if(!q){r.hidden=true;r.innerHTML='';return}
  const has=(...v)=>v.join(' ').toLowerCase().includes(q)||(q.replace(/[^0-9k]/g,'').length>3&&v.join(' ').toLowerCase().replace(/[^0-9k]/g,'').includes(q.replace(/[^0-9k]/g,'')));
@@ -502,10 +535,11 @@ function openNP(){FC='np';const tmp={i:[...NP.i],c:[...NP.c]};
 const LIST={
  inicio(){
   const u=ME()||{};const pv=arr('polizas').filter(p=>est(p)==='Por vencer').length;const so=arr('siniestros').filter(sOpen).length;const tk=arr('tareas').filter(t=>!t.hecha).length;const act=arr('polizas').filter(active).length;const nc=arr('clientes').length;
+  const TCOL={resumen:'#2563eb',clientes:'#16a34a',polizas:'#7c3aed',siniestros:'#ea580c',compartir:'#0d9488',perfil:'#db2777',bloquear:'#334155',usuarios:'#0891b2'};
   const T=[['resumen','Resumen','Vencimientos y cartera','lav'],['clientes','Clientes',nc+(nc===1?' cliente':' clientes'),'mint'],['polizas','Pólizas',act+(act===1?' activa':' activas'),'sky'],['siniestros','Siniestros',so+(so===1?' abierto':' abiertos'),'peach'],['compartir','Compartir','Enviar el enlace de la app','pink'],['perfil','Perfil',u.nombre||'Tus datos','butter'],['bloquear','Bloquear pantalla','Muestra la pantalla de bloqueo','slate wide']];
   if(isAdmin(u)){const nu=arr('usuarios').length;T.push(['usuarios','Usuarios registrados',nu+(nu===1?' usuario':' usuarios')+' · solo administradora','lilac wide'])}
   return`
-  <div class="tiles">${T.map(([v,t,sub,c])=>`<button class="tile ${c}" data-a="${v==='bloquear'?'lock':'go'}" data-v="${v}">${SV(ICN[v])}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>${newsHTML()}`;
+  <div class="tiles">${T.map(([v,t,sub,c])=>`<button class="tile" style="--ic:${TCOL[v]}" data-a="${v==='bloquear'?'lock':'go'}" data-v="${v}" title="${esc(sub)}">${SV(ICN[v])}<b>${t}</b></button>`).join('')}</div>${newsHTML()}`;
  },
  perfil(){
   const u=ME();if(!u)return'';const us=arr('usuarios').sort((a,b)=>(a.creado||0)-(b.creado||0));
@@ -706,7 +740,7 @@ function tab(w){$('#fIn').hidden=w!=='in';$('#fUp').hidden=w!=='up';$('#tIn').se
 function authUI(){$('#aSt').textContent=loaded?(arr('usuarios').length?'':'Aún no hay cuentas: crea la primera.'):'Conectando…';if(loaded&&!arr('usuarios').length&&!authTabSet)tab('up')}
 $('#tIn').onclick=()=>{authTabSet=true;tab('in')};$('#tUp').onclick=()=>{authTabSet=true;tab('up')};
 function enterUser(){openApp()}
-function openApp(){$('#auth').hidden=true;inert(false);renderHead();const u=ME();if(u&&u.pal&&u.pal!==curPal){curPal=applyPal(u.pal);try{localStorage.setItem('jsm-pal',curPal)}catch(e){}}if(u)$('#av').textContent=initials(u.nombre);if(location.hash==='#inicio')show('inicio');else location.hash='inicio';scrollTo(0,0)}
+function openApp(){$('#auth').hidden=true;inert(false);renderHead();const u=ME();if(u&&u.pal2&&u.pal2!==curPal){curPal=applyPal(u.pal2);try{localStorage.setItem('jsm-pal2',curPal)}catch(e){}}if(u)$('#av').textContent=initials(u.nombre);if(location.hash==='#inicio')show('inicio');else location.hash='inicio';scrollTo(0,0)}
 function logout(){clearSes();me=null;$('#fIn').reset();hidePw();showAuth();authTabSet=true;tab('in')}
 $('#fIn').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,er=$('#eIn');
  if(!loaded){er.textContent='Espera un momento, conectando…';return}
@@ -787,6 +821,7 @@ document.addEventListener('keydown',e=>{const L=$('#lock');if(L.hidden)return;e.
 
 /* ---------- paletas ---------- */
 const PALS=[
+ {id:'agua',n:'Agua (predeterminada)',bg:'#edf1f4',tb:'#d3ecee',t:'#0f7c84',soft:'#f4f8f9',line:'#dde5ea'},
  {id:'lavanda',n:'Lavanda',bg:'#fbf8ff',tb:'#cbbcff',t:'#5b45c2',soft:'#f6f1ff',line:'#ebe4fb'},
  {id:'menta',n:'Menta',bg:'#f3fbf7',tb:'#a8e6cf',t:'#1f7a5a',soft:'#e9f8f0',line:'#d3eee2'},
  {id:'durazno',n:'Durazno',bg:'#fff8f4',tb:'#ffc8a8',t:'#b0502a',soft:'#fff0e8',line:'#f7dfd2'},
@@ -797,8 +832,8 @@ const PALS=[
  {id:'arena',n:'Arena',bg:'#fbf9f5',tb:'#e6d5bd',t:'#7a5a33',soft:'#f5efe6',line:'#ebe1d3'}
 ];
 function applyPal(id){const P=PALS.find(x=>x.id===id)||PALS[0];const r=document.documentElement.style;r.setProperty('--bg',P.bg);r.setProperty('--tb',P.tb);r.setProperty('--teal',P.t);r.setProperty('--soft',P.soft);r.setProperty('--line',P.line);return P.id}
-let curPal='lavanda';try{curPal=localStorage.getItem('jsm-pal')||'lavanda'}catch(e){}applyPal(curPal);
-function setPal(id){curPal=applyPal(id);try{localStorage.setItem('jsm-pal',curPal)}catch(e){}const u=me&&ME();if(u&&u.pal!==curPal)put('usuarios',{...u,pal:curPal})}
+let curPal='agua';try{curPal=localStorage.getItem('jsm-pal2')||'agua'}catch(e){}applyPal(curPal);
+function setPal(id){curPal=applyPal(id);try{localStorage.setItem('jsm-pal2',curPal)}catch(e){}const u=me&&ME();if(u&&u.pal2!==curPal)put('usuarios',{...u,pal2:curPal})}
 function openCfg(){FC='cfg';const u=me&&ME();
  $('#frmb').innerHTML=`<div class="sh"><h2>Configuración</h2><button class="x" data-a="closefrm" aria-label="Cerrar">×</button></div>
  <h3 style="margin:4px 0 4px">Paleta de colores</h3><p class="mute" style="margin:0 0 10px">Se aplica al instante y queda guardada en tu usuario.</p>
