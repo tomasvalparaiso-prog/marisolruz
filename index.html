@@ -141,7 +141,7 @@ button:active,.btn:active{transform:scale(.94)}
 <style>
 header{color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 12px 10px;position:fixed;top:0;left:0;right:0;z-index:14;background:transparent;pointer-events:none;transition:box-shadow .25s}
 header>*{pointer-events:auto}header .banner{box-shadow:0 14px 30px rgba(60,40,140,.28),0 2px 6px rgba(60,40,140,.15)!important}body.sc .sesion,body.sc .sbtn,body.sc .topbar{box-shadow:0 12px 28px rgba(60,40,140,.25)}
-header .banner{transition:border-radius .3s}
+header .banner{transition:border-radius .3s,max-height .35s ease,opacity .25s ease,transform .35s ease;max-height:560px}body.vi.sc header .banner{max-height:0;opacity:0;transform:translateY(-12px);box-shadow:none!important;pointer-events:none}
 header .sesion{transition:min-height .3s,padding .3s}body.sc header .sesion{min-height:48px;padding:6px 14px;font-size:16px}body.sc header .sesion small{display:none}body.sc header .sesion svg{width:28px;height:28px;padding:4px}body.sc .sbtn{width:50px}
 body.sc .tbw{margin-bottom:8px}body.sc .srow{margin-top:8px}
 .banner{display:block;width:100%;max-width:1240px;height:auto;margin:0 auto;aspect-ratio:2172/724;object-fit:cover;border-radius:22px;box-shadow:0 16px 36px rgba(90,70,160,.24),0 2px 6px rgba(90,70,160,.12)}
@@ -412,7 +412,7 @@ const BARS={
 function show(v){
  view=BARS[v]?v:'inicio';
  $('#ttl').textContent=TITLES[view];
- $('#fbh').classList.toggle('on',view==='inicio');$('#fbl').classList.toggle('on',view==='ultimas');
+ $('#fbh').classList.toggle('on',view==='inicio');document.body.classList.toggle('vi',view==='inicio');$('#fbl').classList.toggle('on',view==='ultimas');
  $('#main').innerHTML=BARS[view]()+'<div id="list"></div>';
  for(const k of['tipo','ramo','cia','est','sest']){const e=$('#'+k);if(e)e.value=Fl[k]}
  renderList();
