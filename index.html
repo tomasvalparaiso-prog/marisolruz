@@ -311,6 +311,7 @@ footer p{margin:0;max-width:70ch}
 <div class="ov" id="frm" role="dialog" aria-modal="true" aria-label="Formulario"><div class="sheet" id="frmb"></div></div>
 <div class="ov" id="cf" role="dialog" aria-modal="true" aria-label="Confirmar"><div class="sheet" id="cfb"></div></div>
 
+<style>.pgrp{margin:0 0 16px}.pgh{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 2px 8px}.pgn{border:0;background:none;padding:4px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.pgn b,.pgh>b{font-size:17px}.pgn:hover b{text-decoration:underline}.ulink{display:block;margin-top:10px;font-size:14px;color:var(--mute)}.ulink select{display:block;width:100%;margin-top:4px}body.cli [data-a="new"],body.cli [data-a="fb-new"],body.cli #ibs,body.cli #ibt{display:none!important}</style>
 <style id="skin">
 :root{--card:#f9fbfc;--ink:#1d2733;--mute:#5f6b78}
 body{background:var(--bg)}
@@ -410,7 +411,7 @@ const BARS={
  siniestros:()=>`<div class="bar"><h2>Siniestros</h2><select id="sest" aria-label="Estado"><option value="abiertos">Abiertos</option><option value="">Todos</option>${SEST.map(r=>`<option>${r}</option>`).join('')}</select><button class="btn p" data-a="new" data-c="siniestros">+ Nuevo siniestro</button></div>`
 };
 function show(v){
- view=BARS[v]?v:'inicio';
+ view=BARS[v]?v:'inicio';if(isCli(ME())&&!['inicio','polizas','ultimas','perfil','compartir'].includes(view))view='polizas';document.body.classList.toggle('cli',isCli(ME()));
  $('#ttl').textContent=TITLES[view];
  $('#fbh').classList.toggle('on',view==='inicio');document.body.classList.toggle('vi',view==='inicio');$('#fbl').classList.toggle('on',view==='ultimas');
  $('#main').innerHTML=BARS[view]()+'<div id="list"></div>';
@@ -456,6 +457,8 @@ const normN=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toL
 function adminId(){return (META.admin_ids||[])[0]||null}
 function _oldAdminId(){const c=arr('usuarios').filter(u=>normN(u.nombre)==='marisol ruz olmos').sort((a,b)=>(a.creado||0)-(b.creado||0));return c[0]?c[0].id:null}
 const isAdmin=u=>!!u&&(META.admin_ids||[]).includes(u.id);
+const isCli=u=>!!u&&!isAdmin(u)&&u.cargo==='Cliente';
+const myCliIds=()=>{const u=ME();if(!isCli(u))return null;if(u.clienteId)return[u.clienteId];const e=(u.email||'').toLowerCase();return e?arr('clientes').filter(c=>(c.email||'').toLowerCase()===e).map(c=>c.id):[]};
 const roleOf=u=>isAdmin(u)?'Administradora':(u.cargo&&u.cargo!=='Otro'?u.cargo:'Usuario');
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -531,6 +534,7 @@ const LIST={
   const HDI_URL='https://corredores.portal.hdi.cl';
   const TCOL={hdi:'#15803d',resumen:'#2563eb',clientes:'#16a34a',polizas:'#7c3aed',siniestros:'#ea580c',compartir:'#0d9488',perfil:'#db2777',bloquear:'#334155',usuarios:'#0891b2'};
   const T=[['resumen','Resumen','Vencimientos y cartera','lav'],['clientes','Clientes',nc+(nc===1?' cliente':' clientes'),'mint'],['polizas','Pólizas',act+(act===1?' activa':' activas'),'sky'],['siniestros','Siniestros',so+(so===1?' abierto':' abiertos'),'peach'],['compartir','Compartir','Enviar el enlace de la app','pink'],['perfil','Perfil',u.nombre||'Tus datos','butter'],['hdi','Portal HDI','Consultar pólizas en HDI','x'],['bloquear','Bloquear pantalla','Muestra la pantalla de bloqueo','slate wide']];
+  if(isCli(u)){const mc=myCliIds()||[];const n=arr('polizas').filter(p=>mc.includes(p.clienteId)&&active(p)).length;T.splice(0,T.length,['polizas','Mis pólizas',n+(n===1?' activa':' activas'),'sky'],['perfil','Perfil',u.nombre||'Tus datos','butter'],['compartir','Compartir','Enviar el enlace de la app','pink'],['bloquear','Bloquear pantalla','Muestra la pantalla de bloqueo','slate wide'])}
   if(isAdmin(u)){const nu=arr('usuarios').length;const np=(META.miembros||[]).filter(m=>!m.aprobado).length;T.push(['usuarios',np?'Usuarios ('+np+' por aprobar)':'Usuarios registrados',nu+(nu===1?' usuario':' usuarios')+' · solo administradora','lilac wide'])}
   return`
   <div class="tiles">${T.map(([v,t,sub,c])=>`${v==='hdi'?`<a class="tile" style="--ic:${TCOL[v]};text-decoration:none" href="${HDI_URL}" target="_blank" rel="noopener" title="${esc(sub)}">${SV(ICN[v])}<b>${t}</b></a>`:`<button class="tile" style="--ic:${TCOL[v]}" data-a="${v==='bloquear'?'lock':'go'}" data-v="${v}" title="${esc(sub)}">${SV(ICN[v])}<b>${t}</b></button>`}`).join('')}</div>${newsHTML()}`;
@@ -546,7 +550,7 @@ const LIST={
  usuarios(){
   const u=ME();if(!isAdmin(u))return'<div class="card empty"><h2>Sección restringida</h2><p>Solo la administradora puede ver los usuarios registrados.</p></div>';
   const us=arr('usuarios').sort((a,b)=>(a.creado||0)-(b.creado||0));
-  return`<p class="mute" style="margin-top:0">${us.length} ${us.length===1?'usuario registrado':'usuarios registrados'}</p><div class="list">${us.map(x=>`<div class="card ucard"><div class="pf"><span class="avb">${esc(initials(x.nombre))}</span><div><b>${esc(x.nombre)}${x.id===u.id?' (tú)':''}</b><div class="chips" style="margin-top:4px">${isAdmin(x)?'<span class="tag ok">Administradora</span>':''}${(META.miembros||[]).some(m=>m.id===x.id&&!m.aprobado)?'<span class="tag warn">Pendiente de aprobación</span>':''}<span class="tag">${esc(isAdmin(x)?(x.cargo||'Corredora'):roleOf(x))}</span></div></div></div><div class="dl">${[['Correo',x.email],['Teléfono',x.telefono],['Registrado',x.creado?fd(ymd(new Date(x.creado))):''],['Código de bloqueo',x.pinH?'Activado':'']].filter(y=>y[1]).map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>${phone(x.telefono)?`<div class="contact"><a class="btn s" href="https://wa.me/${phone(x.telefono)}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}${(META.miembros||[]).some(m=>m.id===x.id&&!m.aprobado)?`<div class="contact"><button class="btn s p" data-a="aprobar" data-id="${esc(x.id)}">Aprobar</button><button class="btn s d" data-a="rechazar" data-id="${esc(x.id)}">Rechazar</button></div>`:''}</div>`).join('')}</div>`;
+  return`<p class="mute" style="margin-top:0">${us.length} ${us.length===1?'usuario registrado':'usuarios registrados'}</p><div class="list">${us.map(x=>`<div class="card ucard"><div class="pf"><span class="avb">${esc(initials(x.nombre))}</span><div><b>${esc(x.nombre)}${x.id===u.id?' (tú)':''}</b><div class="chips" style="margin-top:4px">${isAdmin(x)?'<span class="tag ok">Administradora</span>':''}${(META.miembros||[]).some(m=>m.id===x.id&&!m.aprobado)?'<span class="tag warn">Pendiente de aprobación</span>':''}<span class="tag">${esc(isAdmin(x)?(x.cargo||'Corredora'):roleOf(x))}</span></div></div></div><div class="dl">${[['Correo',x.email],['Teléfono',x.telefono],['Registrado',x.creado?fd(ymd(new Date(x.creado))):''],['Código de bloqueo',x.pinH?'Activado':'']].filter(y=>y[1]).map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>${x.cargo==='Cliente'&&!isAdmin(x)?`<label class="ulink">Cliente vinculado (solo verá sus pólizas)<select class="ulsel" data-uid="${esc(x.id)}"><option value="">${(()=>{const e=(x.email||'').toLowerCase();const m=e&&arr('clientes').find(c=>(c.email||'').toLowerCase()===e);return m?'Automático por correo: '+esc(m.nombre):'Sin vincular'})()}</option>${arr('clientes').sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es')).map(c=>`<option value="${esc(c.id)}"${x.clienteId===c.id?' selected':''}>${esc(c.nombre)}${c.rut?' · '+esc(c.rut):''}</option>`).join('')}</select></label>`:''}${phone(x.telefono)?`<div class="contact"><a class="btn s" href="https://wa.me/${phone(x.telefono)}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}${(META.miembros||[]).some(m=>m.id===x.id&&!m.aprobado)?`<div class="contact"><button class="btn s p" data-a="aprobar" data-id="${esc(x.id)}">Aprobar</button><button class="btn s d" data-a="rechazar" data-id="${esc(x.id)}">Rechazar</button></div>`:''}</div>`).join('')}</div>`;
  },
  compartir(){
   const msg='Te comparto la app de Juntos somos más · Marisol Ruz Olmos, Corredora de seguros: '+URL_APP;
@@ -592,12 +596,15 @@ const LIST={
  polizas(){
   const q=Fl.pq.toLowerCase().trim();
   let l=arr('polizas').filter(p=>(!Fl.ramo||p.ramo===Fl.ramo)&&(!Fl.cia||p.compania===Fl.cia)&&(Fl.est==='activas'?active(p):!Fl.est||est(p)===Fl.est)&&(!q||[cname(p.clienteId),p.numero,p.bien].join(' ').toLowerCase().includes(q)||(q.replace(/[^0-9a-zñ]/g,'').length>3&&[p.numero,p.bien].join(' ').toLowerCase().replace(/[^0-9a-zñ]/g,'').includes(q.replace(/[^0-9a-zñ]/g,''))))).sort((a,b)=>String(a.termino).localeCompare(String(b.termino)));
-  if(!arr('polizas').length)return'<div class="card empty"><h2>Sin pólizas aún</h2><p>Agrega pólizas desde aquí o desde la ficha de cada cliente.</p><button class="btn p" data-a="new" data-c="polizas">+ Nueva póliza</button></div>';
+  const mc=myCliIds();if(mc){if(!mc.length)return'<div class="card empty"><h2>Tu cuenta aún no está vinculada</h2><p>Pide a la corredora que vincule tu cuenta con tu ficha de cliente para ver tus pólizas aquí.</p></div>';l=l.filter(p=>mc.includes(p.clienteId))}
+  if(!arr('polizas').length)return mc?'<div class="card empty"><h2>Aún no tienes pólizas</h2><p>Cuando la corredora registre tus pólizas aparecerán aquí.</p></div>':'<div class="card empty"><h2>Sin pólizas aún</h2><p>Agrega pólizas desde aquí o desde la ficha de cada cliente.</p><button class="btn p" data-a="new" data-c="polizas">+ Nueva póliza</button></div>';
   if(!l.length)return'<p class="mute">Ninguna póliza coincide con los filtros.</p>';
-  return`<p class="mute" style="margin-top:0">${l.length} pólizas</p>`+polTable(l);
+  const G={};for(const p of l)(G[p.clienteId]=G[p.clienteId]||[]).push(p);
+  const gs=Object.keys(G).sort((a,b)=>cname(a).localeCompare(cname(b),'es'));
+  return`<p class="mute" style="margin-top:0">${l.length} ${l.length===1?'póliza':'pólizas'} · ${gs.length} ${gs.length===1?'cliente':'clientes'}</p>`+gs.map(id=>`<section class="pgrp"><div class="pgh">${mc?`<b>${esc(cname(id))}</b>`:`<button class="pgn" data-a="open" data-id="${esc(id)}"><b>${esc(cname(id))}</b></button>`}<span class="tag">${G[id].length} ${G[id].length===1?'póliza':'pólizas'}</span></div>${polTable(G[id],1)}</section>`).join('');
  },
  ultimas(){
-  const l=arr('polizas').sort((a,b)=>(b.creado||b.mod||0)-(a.creado||a.mod||0)).slice(0,50);
+  const mc=myCliIds();const l=arr('polizas').filter(p=>!mc||mc.includes(p.clienteId)).sort((a,b)=>(b.creado||b.mod||0)-(a.creado||a.mod||0)).slice(0,50);
   if(!l.length)return'<div class="card empty"><h2>Aún no hay pólizas</h2><p>Las pólizas que crees aparecerán aquí, de la más reciente a la más antigua.</p><button class="btn p" data-a="new" data-c="polizas">+ Crear póliza</button></div>';
   return polTable(l);
  },
@@ -608,7 +615,7 @@ const LIST={
   return`<div class="list">${l.map(sinCard).join('')}</div>`;
  }
 };
-function polTable(l){return`<table class="stack"><thead><tr><th>Cliente</th><th>Ramo · compañía</th><th>N° / bien</th><th>Vigencia</th><th>Prima</th><th>Estado</th></tr></thead><tbody>${l.map(p=>`<tr class="go" data-a="edit" data-c="polizas" data-id="${esc(p.id)}" tabindex="0"><td><b>${esc(cname(p.clienteId))}</b></td><td>${esc(p.ramo)}<br><span class="mute">${esc(p.compania)}</span></td><td>${esc(p.numero||'—')}<br><span class="mute">${esc(p.bien||'')}</span></td><td>${fd(p.inicio)} –<br>${fd(p.termino)}</td><td>${money(num(p.prima),p.moneda)}<br><span class="mute">${esc(p.frecuencia||'')}</span></td><td>${badge(p)}</td></tr>`).join('')}</tbody></table>`}
+function polTable(l,nc){return`<table class="stack"><thead><tr>${nc?'':'<th>Cliente</th>'}<th>Ramo · compañía</th><th>N° / bien</th><th>Vigencia</th><th>Prima</th><th>Estado</th></tr></thead><tbody>${l.map(p=>`<tr class="go" data-a="edit" data-c="polizas" data-id="${esc(p.id)}" tabindex="0">${nc?'':`<td><b>${esc(cname(p.clienteId))}</b></td>`}<td>${esc(p.ramo)}<br><span class="mute">${esc(p.compania)}</span></td><td>${esc(p.numero||'—')}<br><span class="mute">${esc(p.bien||'')}</span></td><td>${fd(p.inicio)} –<br>${fd(p.termino)}</td><td>${money(num(p.prima),p.moneda)}<br><span class="mute">${esc(p.frecuencia||'')}</span></td><td>${badge(p)}</td></tr>`).join('')}</tbody></table>`}
 function sinCard(s){const p=S.polizas[s.polizaId];return`<button class="card cl" data-a="edit" data-c="siniestros" data-id="${esc(s.id)}"><b>${esc(cname(s.clienteId))}</b><span class="mute">${fd(s.fecha)}${p?' · '+esc(p.ramo)+' · '+esc(p.compania):''}${s.numero?' · N° '+esc(s.numero):''}</span><p style="margin:8px 0 0">${esc(s.descripcion)}</p><div class="meta"><span class="tag ${sOpen(s)?'warn':'off'}">${esc(s.estado||'Denunciado')}</span>${num(s.monto)?`<span class="tag">${money(num(s.monto),'CLP')}</span>`:''}${s.liquidador?`<span class="tag">${esc(s.liquidador)}</span>`:''}</div></button>`}
 
 /* ---------- ficha del cliente ---------- */
@@ -643,9 +650,10 @@ function cliOpts(v,req){return(req?'':'<option value="">— Ninguno —</option>
 function polOpts(cid,v){return'<option value="">— Sin especificar —</option>'+arr('polizas').filter(p=>p.clienteId===cid).map(p=>`<option value="${esc(p.id)}"${p.id===v?' selected':''}>${esc(p.ramo)} · ${esc(p.compania)}${p.numero?' · '+esc(p.numero):''}</option>`).join('')}
 const hdiUrl=p=>p&&p.numero?'https://corredores.portal.hdi.cl/consulta-polizas/detalle-item?detalle-item-NroPoliza='+encodeURIComponent(p.numero):'https://corredores.portal.hdi.cl';
 function openForm(c,o,preset){
+ const RO=isCli(ME())&&c!=='usuarios';if(RO&&!o){toast('Solo la corredora puede crear o modificar pólizas.');return}
  FC=c;const isNew=!o;FO=o?{...o}:{...DEF[c](),...(preset||{})};
  if((c==='polizas'||c==='siniestros')&&!arr('clientes').length){FO=null;openForm('clientes');return}
- $('#frmb').innerHTML=`<div class="sh"><h2>${isNew?'Nuevo':'Editar'} ${TIT[c]}</h2><button class="x" data-a="closefrm" aria-label="Cerrar">×</button></div><form id="fm" novalidate><div class="f">${F[c].map(([k,l,t,op,rq,w])=>{const v=FO[k]??'';const cls=w?' class="w"':'';
+ $('#frmb').innerHTML=`<div class="sh"><h2>${RO?'Detalle de '+TIT[c]:(isNew?'Nuevo':'Editar')+' '+TIT[c]}</h2><button class="x" data-a="closefrm" aria-label="Cerrar">×</button></div><form id="fm" novalidate><div class="f">${F[c].map(([k,l,t,op,rq,w])=>{const v=FO[k]??'';const cls=w?' class="w"':'';
   if(t==='check')return`<label class="ck w"><input type="checkbox" name="${k}"${v?' checked':''}>${l}</label>`;
   if(t==='textarea')return`<label${cls}>${l}<textarea name="${k}">${esc(v)}</textarea></label>`;
   if(t==='select')return`<label${cls}>${l}${rq?' *':''}<select name="${k}">${op.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
@@ -653,6 +661,7 @@ function openForm(c,o,preset){
   if(t==='poliza')return`<label${cls}>${l}<select name="${k}">${polOpts(FO.clienteId,v)}</select></label>`;
   return`<label${cls}>${l}${rq?' *':''}<input name="${k}" type="${t==='number'?'text':t}"${t==='number'?' inputmode="decimal"':''} value="${esc(v)}"></label>`}).join('')}</div>
   <p class="err" id="ferr"></p><div class="fa">${isNew||c==='usuarios'?'':`<button type="button" class="btn d" data-a="delitem">Eliminar</button>`}${c==='polizas'&&!isNew&&FO.compania==='HDI'&&FO.numero?`<a class="btn" href="${hdiUrl(FO)}" target="_blank" rel="noopener">📄 PDF en HDI</a>`:''}<span class="sp"></span><button type="button" class="btn" data-a="closefrm">Cancelar</button><button class="btn p" type="submit">Guardar</button></div></form>`;
+ if(RO){$('#fm').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);$('#fm').querySelectorAll('[data-a="delitem"],[type="submit"],a[href*="hdi.cl"]').forEach(x=>x.remove());const cb=$('#fm').querySelector('.fa [data-a="closefrm"]');if(cb)cb.textContent='Cerrar'}
  $('#frm').classList.add('on');
  const fm=$('#fm');
  fm.addEventListener('submit',e=>{e.preventDefault();save()});
@@ -917,6 +926,7 @@ document.addEventListener('click',e=>{
  else if(a==='csv'){const txt=csv(c);navigator.clipboard?.writeText(txt).then(()=>{t.textContent='Copiado ✓';setTimeout(()=>t.textContent=c==='clientes'?'Copiar clientes (CSV)':'Copiar pólizas (CSV)',1600)},()=>{t.textContent='No se pudo copiar'})}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='tdone'){const o=S.tareas[t.dataset.id];if(o)put('tareas',{...o,hecha:t.checked})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('ulsel')&&isAdmin(ME())){const o=S.usuarios[t.dataset.uid];if(o){const n={...o};if(t.value)n.clienteId=t.value;else delete n.clienteId;put('usuarios',n);toast(t.value?'Cliente vinculado':'Vínculo quitado')}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#cf').classList.contains('on'))$('#cf').classList.remove('on');else if($('#frm').classList.contains('on'))closeFrm();else if(detId)closeDet()}if(e.key==='Enter'&&e.target.matches('tr.go'))e.target.click()});
 for(const o of document.querySelectorAll('.ov'))o.addEventListener('click',e=>{if(e.target!==o)return;if(o.id==='det')closeDet();else if(o.id==='frm')closeFrm();else o.classList.remove('on')});
 document.getElementById('main').addEventListener('input',e=>{const k=e.target.id;if(k in Fl){Fl[k]=e.target.value;renderList()}});
